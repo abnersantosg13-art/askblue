@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASKBLUE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080f20;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ padding:22px 8%;display:flex;
+ justify-content:space-between;align-items:center;
+ border-bottom:1px solid #1d2b45;
+}
+.logo{font-size:26px;font-weight:900;color:#60a5fa}
+main{max-width:650px;margin:65px auto;padding:20px}
+h1{font-size:38px;margin-bottom:12px}
+p{color:#9eacc3;line-height:1.6}
+.card{
+ background:#101d33;border:1px solid #243a5d;
+ padding:25px;border-radius:18px;margin-top:28px;
+}
+input,textarea{
+ width:100%;padding:15px;margin-top:15px;
+ background:#091427;border:1px solid #304765;
+ border-radius:10px;color:white;font-size:15px;
+ outline:none;
+}
+textarea{height:130px;resize:vertical}
+button{
+ background:#2563eb;color:white;border:0;
+ padding:15px;border-radius:10px;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{background:#1d4ed8}
+.send{width:100%;margin-top:15px}
+#status{margin-top:15px;font-size:14px}
+footer{text-align:center;color:#64748b;padding:30px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ASKBLUE.</div>
+ <span>✦ Anônimo</span>
+</header>
+
+<main>
+ <h1>Tem algo a dizer? 👀</h1>
+ <p>Envie uma mensagem anônima. Sem julgamentos, sem pressão.</p>
+
+ <div class="card">
+  <h2>Enviar mensagem</h2>
+  <input id="name" placeholder="Seu apelido (opcional)" maxlength="30">
+  <textarea id="message" placeholder="Escreva sua mensagem..." maxlength="500"></textarea>
+  <button class="send" onclick="sendMessage()">Enviar mensagem ✦</button>
+  <div id="status"></div>
+ </div>
+</main>
+
+<footer>ASKBLUE © 2026 · Mensagens com respeito.</footer>
+
+<script>
+function sendMessage(){
+ const message=document.getElementById('message').value.trim();
+ const status=document.getElementById('status');
+
+ if(!message){
+  status.textContent="Escreva uma mensagem primeiro!";
+  return;
+ }
+
+ status.textContent="A caixa de mensagens será conectada na próxima etapa.";
+}
+</script>
+</body>
+</html>
