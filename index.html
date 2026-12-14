@@ -5,77 +5,267 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASKBLUE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
- background:#080f20;color:white;
- font-family:Arial,sans-serif;
- min-height:100vh;
-}
-header{
- padding:22px 8%;display:flex;
- justify-content:space-between;align-items:center;
- border-bottom:1px solid #1d2b45;
-}
-.logo{font-size:26px;font-weight:900;color:#60a5fa}
-main{max-width:650px;margin:65px auto;padding:20px}
-h1{font-size:38px;margin-bottom:12px}
-p{color:#9eacc3;line-height:1.6}
-.card{
- background:#101d33;border:1px solid #243a5d;
- padding:25px;border-radius:18px;margin-top:28px;
-}
-input,textarea{
- width:100%;padding:15px;margin-top:15px;
- background:#091427;border:1px solid #304765;
- border-radius:10px;color:white;font-size:15px;
- outline:none;
-}
-textarea{height:130px;resize:vertical}
-button{
- background:#2563eb;color:white;border:0;
- padding:15px;border-radius:10px;
- font-weight:bold;cursor:pointer;
-}
-button:hover{background:#1d4ed8}
-.send{width:100%;margin-top:15px}
-#status{margin-top:15px;font-size:14px}
-footer{text-align:center;color:#64748b;padding:30px}
+body{background:#080d18;color:#eaf2ff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:20px 7%;border-bottom:1px solid #1b2c45;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#38bdf8}
+button{background:#1689e8;color:white;border:0;border-radius:9px;padding:12px 18px;cursor:pointer;font-weight:bold}
+button:hover{background:#0874ce}
+input,textarea{width:100%;padding:14px;margin:9px 0;background:#101b2d;border:1px solid #263d5d;border-radius:9px;color:white;font-size:15px}
+main{max-width:650px;margin:45px auto;padding:20px}
+h1{font-size:30px;margin-bottom:12px}
+h2{margin-bottom:15px}
+p{color:#9fb1c9;line-height:1.6}
+.card{background:#101a2b;border:1px solid #233a59;padding:22px;border-radius:15px;margin:20px 0}
+.hidden{display:none}
+.link{background:#080f1c;padding:13px;border-radius:8px;word-break:break-all;color:#38bdf8;margin:12px 0}
+.msg{background:#14243a;padding:16px;border-radius:10px;margin:12px 0}
+.msg p{color:white;margin-bottom:12px}
+.small{font-size:13px;color:#8297b5}
+.tabs{display:flex;gap:10px;margin:20px 0}
+.tabs button{flex:1}
+.secondary{background:#263b56}
+.danger{background:#b83c55}
+.center{text-align:center}
 </style>
 </head>
 <body>
+
 <header>
- <div class="logo">ASKBLUE.</div>
- <span>✦ Anônimo</span>
+<div class="logo">ASKBLUE.</div>
+<button id="logout" class="hidden" onclick="sair()">Sair</button>
 </header>
 
 <main>
- <h1>Tem algo a dizer? 👀</h1>
- <p>Envie uma mensagem anônima. Sem julgamentos, sem pressão.</p>
+<section id="auth">
+<div class="card">
+<h1>Bem-vindo ao ASKBLUE 💙</h1>
+<p>Faça perguntas. Receba mensagens. Tudo de forma anônima para quem recebe.</p>
+<div class="tabs">
+<button onclick="mostrarAuth('login')">Entrar</button>
+<button class="secondary" onclick="mostrarAuth('cadastro')">Cadastrar</button>
+</div>
+<div id="login">
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="senha" type="password" placeholder="Sua senha">
+<button style="width:100%" onclick="entrar()">Entrar na conta</button>
+</div>
+<div id="cadastro" class="hidden">
+<input id="nome" placeholder="Nome de usuário">
+<input id="email2" type="email" placeholder="Seu e-mail">
+<input id="senha2" type="password" placeholder="Crie uma senha">
+<button style="width:100%" onclick="cadastrar()">Criar minha conta</button>
+</div>
+<p id="status" class="small"></p>
+</div>
+</section>
 
- <div class="card">
-  <h2>Enviar mensagem</h2>
-  <input id="name" placeholder="Seu apelido (opcional)" maxlength="30">
-  <textarea id="message" placeholder="Escreva sua mensagem..." maxlength="500"></textarea>
-  <button class="send" onclick="sendMessage()">Enviar mensagem ✦</button>
-  <div id="status"></div>
- </div>
+<section id="dashboard" class="hidden">
+<h1>Olá, <span id="userName"></span>! 💙</h1>
+<p>Este é seu espaço no ASKBLUE.</p>
+
+<div class="card">
+<h2>Seu link anônimo</h2>
+<p>Compartilhe seu link para receber mensagens.</p>
+<div class="link" id="myLink"></div>
+<button onclick="copiar()">Copiar link</button>
+<button class="secondary" onclick="compartilhar()">Compartilhar</button>
+</div>
+
+<div class="card">
+<h2>Suas mensagens</h2>
+<p>Mensagens recebidas anonimamente.</p>
+<div id="messages">Carregando mensagens...</div>
+<button class="secondary" onclick="carregarMensagens()">Atualizar</button>
+</div>
+</section>
+
+<section id="send" class="hidden">
+<div class="card">
+<h1>Envie uma mensagem 💙</h1>
+<p>Você está enviando uma mensagem anônima para <b id="targetName"></b>.</p>
+<textarea id="message" maxlength="500" rows="5" placeholder="Escreva sua mensagem..."></textarea>
+<p class="small">Máximo de 500 caracteres. Não compartilhe informações pessoais.</p>
+<button style="width:100%" onclick="enviarMensagem()">Enviar mensagem</button>
+<p id="sendStatus"></p>
+</div>
+</section>
 </main>
 
-<footer>ASKBLUE © 2026 · Mensagens com respeito.</footer>
-
 <script>
-function sendMessage(){
- const message=document.getElementById('message').value.trim();
- const status=document.getElementById('status');
+const SUPABASE_URL = "https://hdgepwocebufhgqyjbxp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2xV9LWm8iFy1OhJQHRNGHA_YNDjJq9g";
 
- if(!message){
-  status.textContent="Escreva uma mensagem primeiro!";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let usuario = null;
+let perfil = null;
+let destinatario = null;
+
+function status(t){
+ document.getElementById("status").textContent=t;
+}
+function mostrarAuth(tipo){
+ document.getElementById("login").classList.toggle("hidden",tipo!=="login");
+ document.getElementById("cadastro").classList.toggle("hidden",tipo!=="cadastro");
+}
+
+async function cadastrar(){
+ const username=document.getElementById("nome").value.trim().toLowerCase();
+ const email=document.getElementById("email2").value.trim();
+ const password=document.getElementById("senha2").value;
+
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){
+  status("Use de 3 a 20 caracteres: letras, números ou _.");
   return;
  }
+ if(password.length<6){status("A senha precisa ter pelo menos 6 caracteres.");return;}
 
- status.textContent="A caixa de mensagens será conectada na próxima etapa.";
+ status("Criando sua conta...");
+ const {data,error}=await db.auth.signUp({email,password});
+
+ if(error){status(error.message);return;}
+ if(!data.user){status("Verifique seu e-mail para continuar.");return;}
+
+ if(data.session){
+  const {error:e}=await db.from("profiles").insert({
+   id:data.user.id,username
+  });
+  if(e){status("Conta criada, mas houve um erro no perfil: "+e.message);return;}
+  await iniciar();
+ }else{
+  status("Conta criada! Verifique seu e-mail e depois entre.");
+ }
 }
+
+async function entrar(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("senha").value;
+ status("Entrando...");
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){status(error.message);return;}
+ await iniciar();
+}
+
+async function iniciar(){
+ const {data}=await db.auth.getUser();
+ usuario=data.user;
+ if(!usuario)return;
+
+ const {data:p,error}=await db.from("profiles")
+ .select("id,username").eq("id",usuario.id).maybeSingle();
+
+ if(error){status(error.message);return;}
+ if(!p){status("Perfil não encontrado. Entre em contato com o administrador.");return;}
+
+ perfil=p;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("send").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("logout").classList.remove("hidden");
+ document.getElementById("userName").textContent=perfil.username;
+ document.getElementById("myLink").textContent=location.origin+location.pathname+"?u="+encodeURIComponent(perfil.username);
+ carregarMensagens();
+}
+
+async function sair(){
+ await db.auth.signOut();
+ location.href=location.pathname;
+}
+
+async function carregarMensagens(){
+ if(!perfil)return;
+ const box=document.getElementById("messages");
+ box.textContent="Carregando...";
+ const {data,error}=await db.from("messages")
+ .select("id,content,created_at")
+ .eq("profile_id",perfil.id)
+ .order("created_at",{ascending:false});
+
+ if(error){box.textContent="Erro: "+error.message;return;}
+ box.innerHTML="";
+ if(!data.length){box.textContent="Você ainda não recebeu mensagens.";return;}
+
+ data.forEach(m=>{
+  const div=document.createElement("div");
+  div.className="msg";
+  const texto=document.createElement("p");
+  texto.textContent=m.content;
+  const data=document.createElement("span");
+  data.className="small";
+  data.textContent=new Date(m.created_at).toLocaleString("pt-BR");
+  const apagar=document.createElement("button");
+  apagar.className="danger";
+  apagar.textContent="Apagar";
+  apagar.onclick=()=>apagarMensagem(m.id);
+  div.append(texto,data,document.createElement("br"),apagar);
+  box.appendChild(div);
+ });
+}
+
+async function apagarMensagem(id){
+ if(!confirm("Deseja apagar esta mensagem?"))return;
+ const {error}=await db.from("messages").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ carregarMensagens();
+}
+
+async function copiar(){
+ const link=document.getElementById("myLink").textContent;
+ await navigator.clipboard.writeText(link);
+ alert("Link copiado!");
+}
+
+async function compartilhar(){
+ const url=document.getElementById("myLink").textContent;
+ if(navigator.share){
+  try{await navigator.share({title:"ASKBLUE",text:"Me mande uma mensagem anônima!",url});}catch(e){}
+ }else{
+  window.open("https://wa.me/?text="+encodeURIComponent("Me mande uma mensagem anônima! "+url));
+ }
+}
+
+async function enviarMensagem(){
+ const content=document.getElementById("message").value.trim();
+ if(content.length<2){document.getElementById("sendStatus").textContent="Escreva uma mensagem.";return;}
+ if(!destinatario)return;
+
+ document.getElementById("sendStatus").textContent="Enviando...";
+ const {error}=await db.from("messages").insert({
+  profile_id:destinatario.id,
+  content
+ });
+ if(error){document.getElementById("sendStatus").textContent=error.message;return;}
+ document.getElementById("message").value="";
+ document.getElementById("sendStatus").textContent="Mensagem enviada! 💙";
+}
+
+async function abrirLink(){
+ const username=new URLSearchParams(location.search).get("u");
+ if(!username)return false;
+
+ const {data,error}=await db.from("profiles")
+ .select("id,username").eq("username",username).maybeSingle();
+
+ if(error||!data){
+  document.getElementById("auth").classList.add("hidden");
+  document.querySelector("main").innerHTML="<div class='card center'><h1>Usuário não encontrado</h1></div>";
+  return true;
+ }
+
+ destinatario=data;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("targetName").textContent=data.username;
+ document.getElementById("send").classList.remove("hidden");
+ return true;
+}
+
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session)await iniciar();
+ else await abrirLink();
+})();
 </script>
 </body>
 </html>
